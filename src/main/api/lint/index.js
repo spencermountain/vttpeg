@@ -18,11 +18,12 @@ const lint = (cues, opts = {}) => {
   for (let i = 0; i < cues.length; i += 1) {
     const cue = cues[i]
     let hasError = false
-    if (typeof cue.startTime != 'number' || cue.startTime < 0) {
+    // isFinite also catches NaN, from an unparseable timestamp
+    if (!Number.isFinite(cue.startTime) || cue.startTime < 0) {
       errors.push(`Invalid start time for entry ${i}`)
       hasError = true
     }
-    if (typeof cue.endTime != 'number' || cue.endTime < 0) {
+    if (!Number.isFinite(cue.endTime) || cue.endTime < 0) {
       errors.push(`Invalid end time for entry ${i}`)
       hasError = true
     }

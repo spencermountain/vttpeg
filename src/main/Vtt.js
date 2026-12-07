@@ -6,7 +6,9 @@ import splitScenes from './api/scenes/index.js'
 class Vtt {
   constructor(txt = '') {
     this.input = txt
-    const { cues, hasHours } = parse(txt)
+    const { cues, hasHours, format } = parse(txt)
+    // the format of the input - 'vtt' or 'srt'. Output is always vtt
+    this.format = format
     this.cues = new Cues(cues, hasHours)
   }
   // warnings about possible vtt problems

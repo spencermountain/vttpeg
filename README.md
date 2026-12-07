@@ -69,6 +69,14 @@ It's small, dependency-light, ships with **TypeScript types**, and works as both
 
 The parser is okay, but not perfect. It supports attributes and labels for cues, and ignores notes and styling blocks.
 
+**SRT** files can be read directly, too - the format is detected from the content, and the output is always VTT:
+```js
+const vtt = vttpeg(fs.readFileSync('./mySubtitle.srt', 'utf8'))
+vtt.format // 'srt'
+vtt.out() // a valid .vtt file
+```
+Cue counters, `{\an8}`-style position tags, `<font>` tags and SRT coordinates are dropped along the way, since VTT has no place for them. `<i>`, `<b>` and `<u>` are kept.
+
 ### JS API
 `npm install vttpeg`
 
@@ -283,6 +291,12 @@ vttpeg --shift=-5 --append=_shift './mySubtitle.vtt'  # writes mySubtitle_shift.
 vttpeg --shift=10 --overwrite './mySubtitle.vtt'      # rewrites the file in place
 ```
 
+`.srt` files are accepted too. The result is always written as `.vtt` beside the original, so the `.srt` file itself is never changed:
+```bash
+vttpeg --normalize './mySubtitle.srt'              # writes mySubtitle.new.vtt
+vttpeg --normalize --overwrite './mySubtitle.srt'  # writes mySubtitle.vtt
+```
+
 ### Interactive mode
 Got a whole directory of subtitles you'd like to clean up, but don't want to do it blindly? `--interactive` walks through the matched files one at a time. For each file it applies your transforms, prints a coloured diff of what would change, and waits for a `y`/`n` before overwriting it in place. Files that wouldn't change are skipped automatically.
 ```bash
@@ -302,9 +316,9 @@ It works alongside the other transforms too — e.g. `vttpeg --shift=2 --normali
 ---
 
 ### Info
-any subtitle format can be converted into VTT format with [ffmpeg](https://www.ffmpeg.org/):
+subtitle formats other than VTT and SRT can be converted into VTT format with [ffmpeg](https://www.ffmpeg.org/):
 ```bash
-ffmpeg -i "mySubtitle.srt" "output.vtt"
+ffmpeg -i "mySubtitle.ass" "output.vtt"
 ```
 
 you can extract vtt subtitles from some video files (`mkv/mov/webm/etc`) with:

@@ -1,4 +1,4 @@
-/** Parse a VTT subtitle string into a manipulable document. */
+/** Parse a VTT (or SRT) subtitle string into a manipulable document. */
 declare function vttpeg(txt?: string): vttpeg.Vtt
 
 declare namespace vttpeg {
@@ -153,6 +153,8 @@ declare namespace vttpeg {
   export interface Vtt {
     /** the original input text passed to the parser */
     input: string
+    /** the format the input was detected as. Output is always VTT */
+    format: 'vtt' | 'srt'
     /** the parsed cues */
     cues: Cues
     /** return a list of warnings about possible problems in the file */

@@ -123,12 +123,17 @@ test('bare WEBVTT header produces an empty document', (t) => {
   t.end()
 })
 
-test('srt input throws a helpful error', (t) => {
-  const srt = `1
-00:00:01,000 --> 00:00:02,000
-an srt file
+test('unsupported formats throw a helpful error', (t) => {
+  const sbv = `0:00:01.000,0:00:03.500
+a youtube sbv file
 `
-  t.throws(() => vttpeg(srt), /SRT/, 'mentions srt conversion')
+  t.throws(() => vttpeg(sbv), /only VTT and SRT/, 'names the supported formats')
+  // an xml comment has a '-->' in it, but is not an srt file
+  const ttml = `<tt>
+  <!-- a comment -->
+  <p begin="00:00:01.000" end="00:00:03.500">hello</p>
+</tt>`
+  t.throws(() => vttpeg(ttml), /only VTT and SRT/, 'xml is not mistaken for srt')
   t.end()
 })
 

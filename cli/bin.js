@@ -98,7 +98,14 @@ if (input === undefined || input === '') {
   process.exit(1)
 }
 const files = getFiles(input)
-console.log(`\n\nProcessing ${files.length} vtt files...\n\n`)
+console.log(`\n\nProcessing ${files.length} subtitle files...\n\n`)
+
+// output is always vtt - so an .srt input is written beside itself as .vtt, never over itself
+const vttPath = (file, suffix = '') => {
+  const parsed = path.parse(file)
+  // only slice-off the final extension - 'My.Show.S01E01.vtt' keeps its dots
+  return path.join(parsed.dir, `${parsed.name}${suffix}.vtt`)
+}
 
 for (let i = 0; i < files.length; i += 1) {
   const txt = fs.readFileSync(files[i], 'utf8')
@@ -139,8 +146,9 @@ for (let i = 0; i < files.length; i += 1) {
     vtt.diffCli() // prints a coloured diff of input vs output
     const yes = await confirm('  write these changes? (y/N) ')
     if (yes) {
-      fs.writeFileSync(files[i], output)
-      console.log(`  ✓ saved`)
+      const target = vttPath(files[i])
+      fs.writeFileSync(target, output)
+      console.log(`  ✓ saved${target === files[i] ? '' : ` to ${target}`}`)
     } else {
       console.log(`  skipped`)
     }
@@ -149,14 +157,7 @@ for (let i = 0; i < files.length; i += 1) {
 
   // should we write a new file?
   if (cli.overwrite || cli.shift || cli.normalize) {
-    const parsed = path.parse(files[i])
-    // only slice-off the final extension - 'My.Show.S01E01.vtt' keeps its dots
-    let newFilename = `${parsed.name}${cli.append || ''}${parsed.ext}`
-    if (cli.overwrite) {
-      newFilename = parsed.base
-    }
-    // set it in the same directory as the original file
-    newFilename = path.join(path.dirname(files[i]), newFilename)
+    const newFilename = vttPath(files[i], cli.overwrite ? '' : cli.append || '')
     const output = vtt.out()
     fs.writeFileSync(newFilename, output)
     console.log(`Written to: ${newFilename}`)

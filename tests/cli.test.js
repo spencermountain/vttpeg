@@ -72,7 +72,19 @@ test('accepts a ./ path prefix', (t) => {
   fs.writeFileSync(path.join(dir, 'sub.vtt'), dirty)
   // run from inside the temp dir, README-style
   const out = execFileSync('node', [bin, '--lint', './sub.vtt'], { cwd: dir, encoding: 'utf8' })
-  t.match(out, /Processing 1 vtt files/, 'found the ./ file')
+  t.match(out, /Processing 1 subtitle files/, 'found the ./ file')
+  t.end()
+})
+
+test('converts an .srt file to .vtt beside it', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vttpeg-'))
+  const file = path.join(dir, 'My.Show.S01E01.srt')
+  const srt = '1\n00:00:03,000 --> 00:00:04,000\n[BANG]\nDuck!\n'
+  fs.writeFileSync(file, srt)
+  run(['--normalize', '--overwrite', file], '')
+  t.equal(fs.readFileSync(file, 'utf8'), srt, 'srt file untouched')
+  const out = fs.readFileSync(path.join(dir, 'My.Show.S01E01.vtt'), 'utf8')
+  t.equal(out, 'WEBVTT\n\n00:00:03.000 --> 00:00:04.000\nDuck!', 'vtt written')
   t.end()
 })
 

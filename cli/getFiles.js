@@ -23,8 +23,8 @@ const getFiles = (input) => {
   }
   // remove empty strings
   files = files.filter(str => str)
-  // remove files that are not vtt files
-  files = files.filter(file => file.endsWith('.vtt'))
+  // remove files that are not vtt or srt files
+  files = files.filter(file => /\.(vtt|srt)$/i.test(file))
   // remove files that are not files
   files = files.filter(file => fs.statSync(file).isFile())
   // remove dotfiles - by filename, so './subs/a.vtt' still counts
