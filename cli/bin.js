@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 import vttpeg from '../src/index.js'
-import yargs from 'yargs'
+import { parseArgs } from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline/promises'
-import pkg from '../package.json' with { type: 'json' }
-
-import { hideBin } from 'yargs/helpers'
 import getFiles from './getFiles.js'
+
 const options = {
-  lint: false,
-  overwrite: false,
-  shift: 0,
-  append: '.new',
-  validate: false,
-  normalize: false,
-  interactive: false,
+  lint: { type: 'boolean' },
+  validate: { type: 'boolean' },
+  shift: { type: 'string' },
+  overwrite: { type: 'boolean' },
+  append: { type: 'string' },
+  normalize: { type: 'boolean' },
+  interactive: { type: 'boolean', short: 'i' },
+  help: { type: 'boolean' },
+  version: { type: 'boolean' }
 }
 
 // ask a yes/no question on the terminal
@@ -26,76 +26,58 @@ const confirm = async (question) => {
   return /^y(es)?$/i.test(answer.trim())
 }
 
-const cli = yargs(hideBin(process.argv.slice(2)))
-  .option('lint', {
-    type: 'boolean',
-    description: 'lint the file',
-    default: options.lint
-  })
-  .option('validate', {
-    type: 'boolean',
-    description: 'validate the file',
-    default: options.validate
-  })
-  .option('shift', {
-    type: 'number',
-    description: 'shift the timestamps forward or backward',
-    default: options.shift
-  })
-  .option('overwrite', {
-    type: 'boolean',
-    description: 'overwrite the file',
-    default: options.overwrite
-  })
-  .option('append', {
-    type: 'string',
-    description: 'append to the file',
-    default: options.append
-  })
-  .option('normalize', {
-    type: 'boolean',
-    description: 'cleanup possible issues in the file',
-    default: options.normalize
-  })
-  .option('interactive', {
-    type: 'boolean',
-    alias: 'i',
-    description: 'review a diff and confirm each file before overwriting',
-    default: options.interactive
-  }).version(pkg.version)
-  .option('help', {
-    type: 'boolean',
-    description: 'print the help',
-    default: false
-  })
-  .parse(process.argv.slice(2))
+const parseCli = () => {
+  const args = process.argv.slice(2)
+  // parseArgs needs --shift=-2 for negative values
+  for (let i = 0; i < args.length && args[i] !== '--'; i += 1) {
+    if (args[i] === '--shift' && /^-[.0-9]/.test(args[i + 1])) {
+      args.splice(i, 2, `--shift=${args[i + 1]}`)
+    }
+  }
+  try {
+    return parseArgs({ args, options, allowPositionals: true })
+  } catch (err) {
+    console.error(err.message)
+    return process.exit(1)
+  }
+}
+
+const { values: cli, positionals: [input] } = parseCli()
 
 if (cli.version) {
-  console.log(pkg.version)
+  console.log(vttpeg.version)
   process.exit(0)
 }
 
 if (cli.help) {
   console.log(`
-  Usage: vttpeg <file> [options]
+  Usage: vttpeg <file|directory|glob> [options]
   
   Options:
     --lint          lint the file
     --validate      validate the file
-    --shift         shift the timestamps forward or backward
+    --shift=<sec>   shift timestamps forward or backward
     --overwrite     overwrite the file
-    --append        append to the file
+    --append=<text> output suffix (default .new)
     --normalize     cleanup possible issues in the file
     --interactive   review a diff and confirm each file before overwriting (-i)
+    --help          show this help
+    --version       show the version
   `)
   process.exit(0)
 }
 
-const input = cli._[0]
 if (input === undefined || input === '') {
   console.error(`Usage: vttpeg <file|directory|glob> [options]`)
   console.error(`  try 'vttpeg --help' for more information`)
   process.exit(1)
+}
+if (cli.shift !== undefined) {
+  if (!cli.shift.trim() || !Number.isFinite(Number(cli.shift))) {
+    console.error('--shift requires a number of seconds')
+    process.exit(1)
+  }
+  cli.shift = Number(cli.shift)
 }
 const files = getFiles(input)
 console.log(`\n\nProcessing ${files.length} subtitle files...\n\n`)
@@ -157,7 +139,7 @@ for (let i = 0; i < files.length; i += 1) {
 
   // should we write a new file?
   if (cli.overwrite || cli.shift || cli.normalize) {
-    const newFilename = vttPath(files[i], cli.overwrite ? '' : cli.append || '')
+    const newFilename = vttPath(files[i], cli.overwrite ? '' : cli.append ?? '.new')
     const output = vtt.out()
     fs.writeFileSync(newFilename, output)
     console.log(`Written to: ${newFilename}`)
