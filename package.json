@@ -56,10 +56,10 @@
     "@rollup/plugin-terser": "1.1.0",
     "eslint": "10.17.0",
     "eslint-plugin-regexp": "3.3.3",
-    "rollup": "^5.0.2",
+    "rollup": "^5.0.4",
     "tap-dancer": "0.4.4",
     "tape": "^5.11.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "unpkg": "builds/vttpeg.mjs",
   "prettier": {
