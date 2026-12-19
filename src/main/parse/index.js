@@ -1,28 +1,28 @@
 import { decode } from './encoding.js'
 import parseCue from './parseCue.js'
+import { isSrt, parseSrt } from './srt.js'
 const isCueLine = /-->/
 // NOTE / STYLE / REGION blocks are not cues - ignore them through to the next blank line
 const isBlockStart = /^(NOTE\b|STYLE\s*$|REGION\s*$)/
 
-// Parse VTT content into a structured array of subtitle entries
+// Parse VTT (or SRT) content into a structured array of subtitle entries
 const parseVTT = function (vttContent) {
   // Split content into lines
   const lines = vttContent.trim().split('\n')
 
   // allow constructing an empty document
   if (lines.length === 1 && lines[0] === '') {
-    return { cues: [], hasHours: false }
+    return { cues: [], hasHours: false, format: 'vtt' }
   }
 
-  // Check if it's a valid WebVTT file
+  // no WEBVTT header - it may be an SRT file, which we can read directly
   if (!lines[0].includes('WEBVTT')) {
-    // the most-common mistake - feeding-in an SRT file directly
-    if (lines.some((line) => isCueLine.test(line))) {
-      throw new Error(
-        'Invalid WebVTT format - missing WEBVTT header. If this is an SRT file, convert it first:  ffmpeg -i file.srt file.vtt'
-      )
+    if (isSrt(lines)) {
+      return parseSrt(lines)
     }
-    throw new Error('Invalid WebVTT format')
+    throw new Error(
+      'Invalid WebVTT format - only VTT and SRT files are supported. Other formats can be converted first:  ffmpeg -i file.ass file.vtt'
+    )
   }
 
   const cues = []
@@ -92,6 +92,6 @@ const parseVTT = function (vttContent) {
     cues.push(current)
   }
 
-  return { cues, hasHours }
+  return { cues, hasHours, format: 'vtt' }
 }
 export default parseVTT

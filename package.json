@@ -1,60 +1,72 @@
 {
   "name": "vttpeg",
-  "version": "0.0.6",
+  "version": "0.1.0",
   "description": "utility for managing subtitles in vtt format",
-  "scripts": {
-    "build": "rollup -c --silent",
-    "test": "node --test --test-reporter=spec tests/*.test.js",
-    "watch": "node --watch scratch.js"
-  },
-  "bin": {
-    "vttpeg": "cli/bin.js"
-  },
-  "main": "src/index.js",
+  "license": "MIT",
+  "repository": "github:spencermountain/vttpeg",
+  "homepage": "https://work.spencermountain.dev/vttpeg",
+  "author": "Spencer Kelly <spencermountain@gmail.com> (https://spencermountain.dev)",
+  "type": "module",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
       "import": {
+        "types": "./types/index.d.ts",
         "default": "./builds/vttpeg.mjs"
       },
       "require": {
-        "default": "./builds/vttpeg.min.js"
+        "types": "./types/index.d.cts",
+        "default": "./builds/vttpeg.cjs"
       }
     }
   },
-  "types": "types/index.d.ts",
-  "module": "builds/vttpeg.mjs",
-  "unpkg": "builds/vttpeg.mjs",
-  "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/spencermountain/vttpeg.git"
+  "main": "./builds/vttpeg.cjs",
+  "module": "./builds/vttpeg.mjs",
+  "types": "./types/index.d.cts",
+  "bin": {
+    "vttpeg": "./cli/bin.js"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node ./scripts/version.js && rollup -c --silent",
+    "version": "node ./scripts/version.js",
+    "test": "tape \"tests/*.test.js\" | tap-dancer",
+    "watch": "node --watch scratch.js",
+    "check:types": "npm run build && attw --pack . && tsc -p tests/types/tsconfig.json",
+    "lint": "eslint ."
   },
   "files": [
-    "src",
     "builds",
+    "src",
     "types"
   ],
-  "engines": {
-    "node": ">=20"
+  "keywords": [
+    "vtt",
+    "subtitle"
+  ],
+  "dependencies": {
+    "same-diff": "^0.0.2"
   },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-json": "6.2.0",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@rollup/plugin-terser": "1.1.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-regexp": "3.3.3",
+    "rollup": "^5.0.4",
+    "tap-dancer": "0.4.4",
+    "tape": "^5.11.0",
+    "typescript": "^7.1.2"
+  },
+  "unpkg": "builds/vttpeg.mjs",
   "prettier": {
     "trailingComma": "none",
     "tabWidth": 2,
     "semi": false,
     "singleQuote": true,
     "printWidth": 100
-  },
-  "dependencies": {
-    "glob": "13.0.6",
-    "same-diff": "^0.0.2",
-    "yargs": "18.0.0"
-  },
-  "devDependencies": {
-    "@rollup/plugin-commonjs": "29.0.3",
-    "@rollup/plugin-json": "6.1.0",
-    "@rollup/plugin-node-resolve": "16.0.3",
-    "@rollup/plugin-terser": "1.0.0"
-  },
-  "license": "MIT"
+  }
 }

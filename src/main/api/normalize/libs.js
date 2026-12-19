@@ -107,11 +107,12 @@ const stripNotes = function (cues = []) {
 const stripMetadata = function (cues = []) {
   return cues.map((entry) => {
     // a metadata payload opens with '{' - drop the whole cue text
-    if (/^[-\s]*{/.test(entry.text[0] || '')) {
+    // (but not '{\an8}' - that's an ASS/SRT positioning tag on a real cue)
+    if (/^[-\s]*\{(?!\\)/.test(entry.text[0] || '')) {
       entry.text = []
     } else {
       // also drop any standalone one-line json
-      entry.text = entry.text.filter((txt) => !/^[-\s]*{.*}\s*$/.test(txt))
+      entry.text = entry.text.filter((txt) => !/^[-\s]*\{(?!\\).*\}\s*$/.test(txt))
     }
     return entry
   })
