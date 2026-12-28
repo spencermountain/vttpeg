@@ -121,6 +121,8 @@ declare namespace vttpeg {
     cues: Cue[]
     /** the file's timestamp style — `true` for canonical `hh:mm:ss`, `false` for compact `mm:ss`. Used as the default for {@link Cues.out} */
     showHours: boolean
+    /** copy the current cues and their text, preserving timestamp style */
+    clone(): Cues
     /** return a list of warnings about possible problems in the cues */
     lint(opts?: LintOptions): string[]
     /** return a new `Cues` containing only cues that look like spoken dialogue */
@@ -157,6 +159,8 @@ declare namespace vttpeg {
     format: 'vtt' | 'srt'
     /** the parsed cues */
     cues: Cues
+    /** copy the current document independently, keeping the original input for diffs */
+    clone(): Vtt
     /** return a list of warnings about possible problems in the file */
     lint(opts?: LintOptions): string[]
     /** return the cues that look like spoken dialogue */

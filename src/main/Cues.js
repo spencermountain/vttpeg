@@ -12,6 +12,10 @@ class Cues {
     // remember the file's timestamp style, so out() doesn't reformat them
     this.showHours = showHours
   }
+  clone() {
+    const cues = this.cues.map(cue => ({ ...cue, text: [...cue.text] }))
+    return new Cues(cues, this.showHours)
+  }
   // warnings about possible vtt problems
   lint(opts = {}) {
     return lint(this.cues, opts)

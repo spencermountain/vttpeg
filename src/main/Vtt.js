@@ -11,6 +11,9 @@ class Vtt {
     this.format = format
     this.cues = new Cues(cues, hasHours)
   }
+  clone() {
+    return Object.assign(Object.create(Vtt.prototype), this, { cues: this.cues.clone() })
+  }
   // warnings about possible vtt problems
   lint(opts = {}) {
     return this.cues.lint(opts)

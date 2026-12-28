@@ -35,7 +35,8 @@
     "test": "tape \"tests/*.test.js\" | tap-dancer",
     "watch": "node --watch scratch.js",
     "check:types": "npm run build && attw --pack . && tsc -p tests/types/tsconfig.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "stress": "node ./scripts/stress.js"
   },
   "files": [
     "builds",

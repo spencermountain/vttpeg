@@ -97,13 +97,23 @@ vtt.normalize().shift(5)
 fs.writeFileSync('./newSubtitle.vtt', vtt.out())
 ```
 
-Most methods that change the cues (`normalize`, `shift`) mutate in place and return the document, so they chain.
+Methods like `.normalize()` and `.shift()` change the document in place. Use `.clone()` to keep the current version while you try different edits.
+
+```js
+const cleaned = vttpeg(txt).normalize()
+const early = cleaned.clone().shift(-2)
+const late = cleaned.clone().shift(2)
+// cleaned still has its normalized timings
+```
+
+Each copy has its own cues and text lines. It keeps the input format, timestamp style and original input for diffs. You can also clone a `Cues` collection, for example `vtt.dialogue().clone()`.
 
 ### API
 
 | method | returns | description |
 |---|---|---|
 | `vttpeg(text)` | `Vtt` | parse a `.vtt` string into a document |
+| `.clone()` | `Vtt` | make an independent copy including edits so far |
 | `.lint(opts?)` | `string[]` | list possible problems (overlaps, empty/long cues, bad times) |
 | `.isValid()` | `boolean` | `true` when there are no lint errors |
 | `.normalize(opts?)` | `Vtt` | strip tags/cruft and fix overlaps *(chainable)* |
